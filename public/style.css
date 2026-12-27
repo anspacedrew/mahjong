@@ -52,3 +52,13 @@ main{padding:24px max(16px,4vw) 64px}@media(min-width:1320px){main{padding-inlin
 .clock{font-weight:800;color:var(--gold);font-variant-numeric:tabular-nums}.foe .nm{overflow-wrap:anywhere}
 #toast{position:fixed;z-index:2;left:50%;top:12px;width:max-content;box-shadow:0 4px 16px #0008;transform:translateX(-50%);background:var(--ivory);color:var(--dark);font-weight:600;border-radius:8px;padding:12px 18px;max-width:calc(100vw - 32px)}#toast:empty{display:none}
 header .row{justify-content:space-between;padding-bottom:14px}
+
+/* the tile you just drew */
+.hand .drew{margin-left:20px;outline:3px solid var(--gold)}.drew::after{content:"New";position:absolute;top:-11px;right:-8px;background:var(--gold);color:var(--dark);font-size:13px;font-weight:800;line-height:1;padding:4px 7px;border-radius:99px;box-shadow:0 1px 4px #0006}
+.hand .drew.best{outline:4px solid #37d39e}@keyframes drop{from{transform:translateY(-34px);opacity:0}}.drew.in{animation:drop .35s ease-out}
+@media(max-width:640px){.drew::after{top:auto;bottom:-9px;right:50%;transform:translateX(50%);padding:3px 6px}}
+
+/* phones: your hand and the call buttons stay at the bottom of the screen */
+@media(max-width:640px){header{padding-top:10px}header .row{padding-bottom:8px}main{padding-top:14px;padding-bottom:0}
+.me{padding:10px 10px 12px}.me .hand{--w:calc((100vw - 48px)/9);gap:9px 3px;padding:6px 0 10px}.hand .drew{margin-left:12px}.act{margin:4px 0;gap:8px}.act .btn{padding:8px 13px}.me .tiles{--s:26px;gap:4px 2px}}
+@media(max-width:640px) and (min-height:600px){.me.pin{position:sticky;bottom:0;z-index:1;margin:10px -16px 0;border-radius:14px 14px 0 0;background:var(--deep);box-shadow:0 -6px 18px #0007;padding-bottom:calc(10px + env(safe-area-inset-bottom,0px))}.me.pin.on{box-shadow:inset 0 3px 0 var(--gold),0 -6px 18px #0007}}

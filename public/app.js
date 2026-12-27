@@ -3,7 +3,7 @@ const $ = i => document.getElementById(i);
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch {} } };
 const WINDS = '東南西北', PLACE = ['You', 'Right 下家', 'Across 對家', 'Left 上家'];
-let V = null, me = null, src = null, clockEnd = 0, error = '', hintsOn = store.get('mj:hint') !== '0', best = null, down = false;
+let V = null, me = null, src = null, clockEnd = 0, error = '', hintsOn = store.get('mj:hint') !== '0', best = null, down = false, shownDraw = -1;
 
 const btn = (a, label, v = '', go) => `<button class="btn ${go ? 'go' : ''}" data-a="${a}" data-v="${v}">${label}</button>`;
 const sign = n => n > 0 ? '+' + n : n < 0 ? '−' + -n : '0';
@@ -72,12 +72,13 @@ function vTable() {
   else if (o) act = (o.hu ? btn('hu', 'Win 胡', '', 1) : '') + (o.ming ? btn('ming', 'Kong 槓') : '') + (o.pon ? btn('pon', 'Pung 碰') : '') + o.chi.map(a => btn('chi', 'Chow 吃 ' + [a, a + 1, a + 2].map(x => x % 9 + 1).join(''), a)).join('') + btn('pass', 'Pass') + `<span>on ${nm(g.on)}</span>`;
   let state = ''; if (hintsOn && !end) { const s = shanten(c, m); state = !my && s === 0 ? `Ready. Waiting on ${waits(c, m).map(nm).join(', ') || 'nothing'}.` : s < 0 ? 'Complete hand.' : `You are ${away(s)}.`; }
   const hand = list(c); let gap = -1; if (my && g.drawn !== null) { gap = hand.lastIndexOf(g.drawn); hand.push(hand.splice(gap, 1)[0]); gap = hand.length - 1; }
-  const mt = V.timer && V.timer.p === V.me, turn = my ? 'Your turn: tap a tile to discard.' : o ? 'You can call this tile.' : g.phase === 'act' ? `${nameOf(g.turn)} to play.` : '';
+  const fresh = gap >= 0 && shownDraw !== g.tick; if (fresh) shownDraw = g.tick;
+  const mt = V.timer && V.timer.p === V.me, turn = my ? (gap >= 0 ? `<b class="clock">You drew ${nm(g.drawn)}.</b> ` : '') + 'Tap a tile to discard.' : o ? 'You can call this tile.' : g.phase === 'act' ? `${nameOf(g.turn)} to play.` : '';
   return `<div class="top"><div><h2>${WE[g.round]} round ${WINDS[g.round]}圈, hand ${g.hand}</h2><span class="soft">Dealer turn ${g.turns + 1} of ${g.len * 4}</span></div></div>
   ${V.seats[V.me].away ? `<div class="box row" style="margin:0 0 12px"><b>A computer player is covering for you.</b>${btn('back', 'I’m back', '', 1)}</div>` : ''}${end ? vEnd() : ''}
   <div class="table">${foe(3)}${foe(2)}${foe(1)}<div class="mid">${river(2)}${river(3)}<div class="hub">${hub(2, 'n')}${hub(3, 'w')}${hub(1, 'o')}${hub(0, 's')}<div><span class="big">${g.left}</span><br>left</div></div>${river(1)}${river(0)}</div></div>
-  <section class="me ${o ? 'on' : ''}"><div>${who(V.me)}</div><p style="margin:6px 0 0"><b>${said()}</b> ${end ? '' : turn} ${V.timer && !end ? `<span class="clock" id="clock" ${mt ? '' : 'style="color:var(--soft)"'}></span>` : ''} <span class="soft">${state}</span></p>
-  <div class="row act">${act}</div><div class="hand">${hand.map((t, i) => T(t, (i === gap ? 'gap ' : '') + (best && best.t === t ? 'best' : ''), 'discard', !my)).join('')}</div>
+  <section class="me ${end ? '' : 'pin '}${o ? 'on' : ''}"><div>${who(V.me)}</div><p style="margin:6px 0 0"><b>${said()}</b> ${end ? '' : turn} ${V.timer && !end ? `<span class="clock" id="clock" ${mt ? '' : 'style="color:var(--soft)"'}></span>` : ''} <span class="soft">${state}</span></p>
+  <div class="row act">${act}</div><div class="hand">${hand.map((t, i) => T(t, (i === gap ? `drew ${fresh ? 'in ' : ''}` : '') + (best && best.t === t ? 'best' : ''), 'discard', !my)).join('')}</div>
   ${m || g.fl[V.me].length ? `<div class="tiles">${g.melds[V.me].map(x => meld(x)).join('')}${g.fl[V.me].length ? `<span class="soft" style="align-self:center;margin:0 6px">Flowers</span>${small(g.fl[V.me])}` : ''}</div>` : ''}</section>`;
 }
 function render() {
