@@ -1,0 +1,8 @@
+{
+  "name": "mahjong-with-friends",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Private online tables for Taiwanese 16-tile mahjong",
+  "scripts": { "start": "node server.js", "test": "node test.js" },
+  "engines": { "node": ">=20" }
+}
