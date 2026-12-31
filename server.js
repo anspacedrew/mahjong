@@ -30,7 +30,6 @@ function viewFor(r, s) {
     // Only say how long you have, or whoever's turn it is. A pending call stays private.
     const p = g.phase === 'act' ? g.turn : v.g.opt ? me : null;
     if (p !== null && r.due[p] && !isAuto(r.seats[p])) v.timer = { p, ms: Math.max(0, r.due[p] - t) };
-    if (g.phase === 'end' && r.nextAt) v.timer = { p: null, ms: Math.max(0, r.nextAt - t) };
   }
   return v;
 }
@@ -40,12 +39,14 @@ function push(r) { for (const s of r.seats) if (human(s)) { if (!s.streams.size)
 // Sets the clock for everyone who has a choice to make. With nobody connected, the game waits.
 function arm(r) {
   clearTimeout(r.timer); const g = r.game;
-  if (!g || !r.seats.some(online)) { r.nextAt = null; r.due = {}; return; }
-  if (r.tick !== g.tick) { r.tick = g.tick; r.due = {}; r.nextAt = null; r.seats.forEach(s => { s.ready = false; }); }
+  if (!g || !r.seats.some(online)) { r.due = {}; return; }
+  if (r.tick !== g.tick) { r.tick = g.tick; r.due = {}; r.seats.forEach(s => { s.ready = false; }); }
   if (g.phase === 'over') return;
   if (g.phase === 'end') {
-    r.nextAt = r.nextAt || now() + wait(90);
-    r.timer = setTimeout(() => { g.next(); changed(r); }, Math.max(0, r.nextAt - now())); return;
+    // No clock while people read the scoring. Only look again once a dropped connection has had its minute.
+    const gone = r.seats.filter(s => human(s) && !online(s) && !s.ready).map(s => s.goneAt + wait(GRACE) - now()).filter(ms => ms > 0);
+    if (gone.length) r.timer = setTimeout(() => { nextIfReady(r); changed(r); }, Math.min(...gone) + 20);
+    return;
   }
   const pend = g.pending(), pace = PACE[r.opts.pace];
   for (const p of pend) if (!r.due[p]) { const s = r.seats[p]; r.due[p] = now() + wait(s.bot || s.away ? 0.7 + Math.random() * 0.5 : !online(s) ? 5 : g.phase === 'act' ? pace.turn : pace.call); }
@@ -67,7 +68,10 @@ function leave(r, s) {
   if (r.game && r.game.phase === 'end') nextIfReady(r);
   changed(r);
 }
-function nextIfReady(r) { if (r.game.phase === 'end' && r.seats.filter(online).every(s => s.ready || s.away)) r.game.next(); }
+// The next hand waits until everyone has confirmed the scoring. A locked phone gets a minute to come back before it stops counting.
+const GRACE = 60;
+const holding = s => human(s) && !s.ready && (online(s) ? !s.away : now() - s.goneAt < wait(GRACE));
+function nextIfReady(r) { if (r.game.phase === 'end' && r.seats.some(s => s.ready) && !r.seats.some(holding)) r.game.next(); }
 
 setInterval(() => {
   for (const r of rooms.values()) {
@@ -89,7 +93,7 @@ const api = {
   create(b, req) {
     if (tooMany(req)) throw fail(429, 'Too many tries. Wait a minute.');
     if (rooms.size >= MAX_ROOMS) throw fail(503, 'The server is full. Try again later.');
-    const s = newSeat(b.name), r = { code: newCode(), host: s, seats: [s, null, null, null], opts: { len: 1, pace: 'normal', jian: false }, game: null, due: {}, tick: -1, nextAt: null, timer: null, seenAt: now() };
+    const s = newSeat(b.name), r = { code: newCode(), host: s, seats: [s, null, null, null], opts: { len: 1, pace: 'normal', jian: false }, game: null, due: {}, tick: -1, timer: null, seenAt: now() };
     rooms.set(r.code, r); return { code: r.code, token: s.token };
   },
   join(b, req) {
@@ -115,7 +119,7 @@ const api = {
     if (b.tick !== r.game.tick || !r.game.act(p, b.x)) { reset(r, s); changed(r); throw fail(409, 'Too late, play has moved on.'); }
     delete r.due[p]; changed(r);
   },
-  ready(b) { const [r, s] = member(b); if (!r.game || r.game.phase !== 'end') return; s.ready = true; nextIfReady(r); changed(r); },
+  ready(b) { const [r, s] = member(b); if (!r.game || r.game.phase !== 'end') return; s.ready = true; s.away = false; s.missed = 0; nextIfReady(r); changed(r); },
   back(b) { const [r, s] = member(b); s.away = false; s.missed = 0; reset(r, s); changed(r); },
   ping(b) { member(b); }, // open tables call this so a free host doesn't put the server to sleep mid-game
   leave(b) { const [r, s] = member(b); leave(r, s); },
@@ -128,7 +132,7 @@ function events(req, res, q) {
   req.on('close', () => { s.streams.delete(res); if (!r.seats.includes(s) || s.streams.size) return; s.goneAt = r.seenAt = now(); reset(r, s); if (r.game && r.game.phase === 'end' && r.seats.some(online)) nextIfReady(r); changed(r); });
 }
 
-const FILES = { '/': ['index.html', 'text/html'], '/style.css': ['style.css', 'text/css'], '/rules.js': ['rules.js', 'text/javascript'], '/tiles.js': ['tiles.js', 'text/javascript'], '/app.js': ['app.js', 'text/javascript'] };
+const FILES = { '/': ['index.html', 'text/html'], '/style.css': ['style.css', 'text/css'], '/rules.js': ['rules.js', 'text/javascript'], '/tiles.js': ['tiles.js', 'text/javascript'], '/scoring.js': ['scoring.js', 'text/javascript'], '/app.js': ['app.js', 'text/javascript'] };
 const CSP = "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; frame-ancestors 'none'; base-uri 'none'; form-action 'self'";
 
 const server = http.createServer((req, res) => {

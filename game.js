@@ -117,7 +117,7 @@ class Game {
     }
     const h = { c: this.c[p].slice(), melds: this.melds[p], fl: this.fl[p], win: t, self, seat: this.seat(p), round: this.round, dealer: p === this.dealer, streak: this.streak, repl: self && this.repl, last: this.wall.length <= RESERVE, rob: !!this.rob };
     const r = score(h, this.jian);
-    this.finish({ p, from: self ? null : from, h, tai: r.tai, it: r.it });
+    this.finish({ p, from: self ? null : from, h, tai: r.tai, it: r.it, head: r.d.head, sets: r.d.sets, sl: r.sl }); // sl: which set the winning tile finished, -1 for the pair
   }
   finish(w) {
     const pay = [0, 0, 0, 0], extra = 1 + 2 * this.streak;
