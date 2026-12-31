@@ -19,9 +19,13 @@ const face=t=>{
   return txt('春夏秋冬梅蘭菊竹'[t-34],64,38,t<38?R:B);
 };
 const hint=t=>t<27?t%9+1:t<34?['E','S','W','N','Rd','Gn','Wh'][t-27]:(t-34)%4+1;
-document.getElementById('defs').innerHTML=range(0,42).map(t=>`<symbol id="t${t}" viewBox="0 0 60 80">${face(t)}<text x="5" y="20" font-size="19" font-weight="800" font-family="Albert Sans,system-ui,sans-serif" fill="#6b5a50" style="opacity:var(--hint)">${hint(t)}</text></symbol>`).join('');
+document.getElementById('defs').innerHTML=range(0,42).map(t=>`<symbol id="t${t}" viewBox="0 0 60 80">${face(t)}<text x="5" y="20" font-size="19" font-weight="800" font-family="Nunito,system-ui,sans-serif" fill="#6b5a50" style="opacity:var(--hint)">${hint(t)}</text></symbol>`).join('');
 const WZ='東南西北',WE=['East','South','West','North'];
-const nm=t=>t<27?(t%9+1)+'萬筒條'[Math.floor(t/9)]:t<31?WE[t-27]+' '+WZ[t-27]:t<34?['Red 中','Green 發','White 白'][t-31]:['Spring 春','Summer 夏','Autumn 秋','Winter 冬','Plum 梅','Orchid 蘭','Chrysanthemum 菊','Bamboo 竹'][t-34];
+const plain=t=>t<27?(t%9+1)+'萬筒條'[Math.floor(t/9)]:t<31?WE[t-27]+' '+WZ[t-27]:t<34?['Red 中','Green 發','White 白'][t-31]:['Spring 春','Summer 夏','Autumn 秋','Winter 冬','Plum 梅','Orchid 蘭','Chrysanthemum 菊','Bamboo 竹'][t-34];
+// How to say each tile. 一 is written with the tone it takes before the next word.
+const NUM=['yī','èr','sān','sì','wǔ','liù','qī','bā','jiǔ'],SUIT=['wàn','tǒng','tiáo'],SAY=['dōng fēng','nán fēng','xī fēng','běi fēng','hóng zhōng','fā cái','bái bǎn','chūn','xià','qiū','dōng','méi','lán','jú','zhú'];
+const say=t=>t>26?SAY[t-27]:(t%9?NUM[t%9]:t<9?'yí':'yì')+' '+SUIT[Math.floor(t/9)];
+const nm=t=>`${plain(t)} (${say(t)})`;
 const T=(t,cls='',act='',dis=false)=>{const s=`<svg aria-hidden="true"><use href="#t${t}"/></svg>`;return act?`<button class="t ${cls}" data-a="${act}" data-v="${t}" aria-label="${nm(t)}" ${dis?'disabled':''}>${s}</button>`:`<span class="t ${cls}" role="img" aria-label="${nm(t)}">${s}</span>`};
 const back=(c='sm')=>`<span class="t back ${c}" role="img" aria-label="Face-down tile"></span>`;
 const list=c=>c.flatMap((n,t)=>Array(n).fill(t));

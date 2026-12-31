@@ -1,5 +1,5 @@
 // The scoring screen after each hand: how the winning hand is built, why each pattern counts, and how tai become points.
-const SHAPE = { pon: 'Pung 碰', chi: 'Chow 吃', ming: 'Kong 槓', jia: 'Kong 槓', an: 'Concealed kong 暗槓' };
+const SHAPE = { pon: 'Pung 碰 pèng', chi: 'Chow 吃 chī', ming: 'Kong 槓 gàng', jia: 'Kong 槓 gàng', an: 'Concealed kong 暗槓 àn gàng' };
 const names = a => a.map(nm).join(', ');
 const plural = (n, one, many = one + 's') => `${n} ${n === 1 ? one : many}`;
 const setTiles = s => s.k === 'chi' ? [s.t, s.t + 1, s.t + 2] : s.k === 'p' ? [s.t, s.t, s.t] : mt(s);
@@ -18,12 +18,12 @@ const tripOf = (r, f) => r.trips.filter(s => f(s.t)).flatMap(setTiles);
 // [why it counts in this hand, the tiles responsible]
 function because(x, r) {
   const { h, who, s } = r, seat = `${WE[h.seat]} ${WINDS[h.seat]}`, wait = () => {
-    if (!r.finished) return 'It was a pair wait (單吊): the last tile only made the pair.';
+    if (!r.finished) return 'It was a pair wait (單吊 dān diào): the last tile only made the pair.';
     if (r.finished.k !== 'chi') return '';
-    return h.win === r.finished.t + 1 ? 'It was a middle wait (嵌張): the gap inside a sequence.' : 'It filled one end of a sequence, and nothing else would have worked.';
+    return h.win === r.finished.t + 1 ? 'It was a middle wait (嵌張 qiàn zhāng): the gap inside a sequence.' : 'It filled one end of a sequence, and nothing else would have worked.';
   };
   const f = {
-    dealer: () => [`${who} ${s('were', 'was')} the dealer (莊家). A win by the dealer is worth 1 extra tai.`],
+    dealer: () => [`${who} ${s('were', 'was')} the dealer (莊家 zhuāng jiā). A win by the dealer is worth 1 extra tai.`],
     streak: () => [`${who} stayed dealer for ${plural(h.streak, 'extra hand')} in a row. Each one adds 2 tai.`],
     closedself: () => [`${who} called nothing from other players and also drew the winning tile. Together that is 3 tai, not 1 + 1.`, [h.win]],
     closed: () => [`${who} built the whole hand without calling chow, pung or an open kong.`],
@@ -31,9 +31,9 @@ function because(x, r) {
     single: () => [`Only one kind of tile could finish this hand: ${nm(h.win)}. ${wait()}`, [h.win]],
     round: () => [`This is the ${WE[h.round]} round, so a triplet of ${nm(27 + h.round)} counts for anyone.`, tripOf(r, t => t === 27 + h.round)],
     seat: () => [`${who} ${s('were', 'was')} sitting ${seat} this hand, so a triplet of that wind counts.`, tripOf(r, t => t === 27 + h.seat)],
-    wind: () => [`Your table uses 見花見字, so every triplet of winds counts.`, tripOf(r, t => t > 26 && t < 31)],
+    wind: () => [`Your table uses 見花見字 (jiàn huā jiàn zì), so every triplet of winds counts.`, tripOf(r, t => t > 26 && t < 31)],
     dragon: () => [`A triplet of any dragon counts, whoever holds it.`, tripOf(r, t => t > 30)],
-    flower: () => h && V.g.jian ? ['Your table uses 見花見字, so every flower counts.', h.fl] : [`${who} sat ${seat}, which matches flowers numbered ${h.seat + 1}.`, h.fl.filter(t => flowerNo(t) === h.seat && ![0, 1, 2, 3].every(i => h.fl.includes((t < 38 ? 34 : 38) + i)))],
+    flower: () => h && V.g.jian ? ['Your table uses 見花見字 (jiàn huā jiàn zì), so every flower counts.', h.fl] : [`${who} sat ${seat}, which matches flowers numbered ${h.seat + 1}.`, h.fl.filter(t => flowerNo(t) === h.seat && ![0, 1, 2, 3].every(i => h.fl.includes((t < 38 ? 34 : 38) + i)))],
     flowerset: () => ['All four flowers of one set were collected.', [34, 38].filter(b => [0, 1, 2, 3].every(i => h.fl.includes(b + i))).flatMap(b => [b, b + 1, b + 2, b + 3])],
     eight: () => ['All eight flowers were collected.', h.fl],
     ping: () => ['Five sequences and a number pair, with no flowers or honors, won on a discard with a sequence that was open at both ends.'],
@@ -81,25 +81,25 @@ function groups(w, r) {
 }
 function vPoints(w) {
   const g = V.g, { pay, extra } = g.end, payers = [0, 1, 2, 3].filter(p => pay[p] < 0);
-  return `<p>${w.from === null ? 'It was a self-draw, so all three other players pay.' : `It was won on a discard, so only the discarder pays. That was ${w.from === V.me ? 'you' : nameOf(w.from)}.`} Each payer owes a fixed base (底) of 100, plus 20 for every tai.</p>
-  ${payers.map(p => { const d = p === g.dealer ? extra : 0, n = w.tai + d; return `<div class="sum"><span><b>${nameOf(p)} ${p === V.me ? 'pay' : 'pays'}</b><br><span class="calc">100 + 20 × ${n} tai</span>${d ? `<br><span class="soft">${w.tai} for the hand, plus ${d} because ${p === V.me ? 'you are' : 'they are'} the dealer${g.streak ? ` (1, plus 2 × ${g.streak} for the dealer streak 連莊)` : ''}. The dealer wins more and loses more.</span>` : ''}</span><b class="big">${100 + 20 * n}</b></div>`; }).join('')}
-  <div class="sum"><b>${nameOf(w.p)} ${w.p === V.me ? 'receive' : 'receives'}</b><b class="big" style="color:var(--gold)">+${pay[w.p]}</b></div>`;
+  return `<p>${w.from === null ? 'It was a self-draw, so all three other players pay.' : `It was won on a discard, so only the discarder pays. That was ${w.from === V.me ? 'you' : nameOf(w.from)}.`} Each payer owes a fixed base (底 dǐ) of 100, plus 20 for every tai.</p>
+  ${payers.map(p => { const d = p === g.dealer ? extra : 0, n = w.tai + d; return `<div class="sum"><span><b>${nameOf(p)} ${p === V.me ? 'pay' : 'pays'}</b><br><span class="calc">100 + 20 × ${n} tai</span>${d ? `<br><span class="soft">${w.tai} for the hand, plus ${d} because ${p === V.me ? 'you are' : 'they are'} the dealer${g.streak ? ` (1, plus 2 × ${g.streak} for the dealer streak 連莊 lián zhuāng)` : ''}. The dealer wins more and loses more.</span>` : ''}</span><b class="big">${100 + 20 * n}</b></div>`; }).join('')}
+  <div class="sum"><b>${nameOf(w.p)} ${w.p === V.me ? 'receive' : 'receives'}</b><b class="big gain">+${pay[w.p]}</b></div>`;
 }
 const vTotals = () => { const g = V.g; return `<div class="box"><h3>Scores after this hand</h3>${[0, 1, 2, 3].sort((a, b) => g.sc[b] - g.sc[a]).map(p => `<div class="sum"><span>${nameOf(p)}</span><span><span class="soft">${sign(g.sc[p] - g.end.pay[p])} → </span><b>${sign(g.sc[p])}</b></span></div>`).join('')}</div>`; };
 const vHands = () => { const g = V.g; return `<details class="box" id="allhands"><summary>See everyone’s hand</summary>${[0, 1, 2, 3].map(p => `<div style="border-top:1px solid var(--line);padding:10px 0"><b>${nameOf(p)} · ${WINDS[wind(p)]}</b><div class="tiles" style="margin-top:6px">${g.melds[p].map(m => meld(m)).join('')}${small(list(g.all[p]))}</div></div>`).join('')}</details>`; };
-const vList = () => `<details class="box" id="alltai"><summary>Look up every tai pattern</summary><div class="tai">${PAT.filter(p => V.g.jian ? !['round', 'seat', 'flowerset'].includes(p[0]) : p[0] !== 'wind').map(p => `<div><span class="big">${p[3]}</span><span><b>${p[1]} ${p[2]}</b><br>${p[0] === 'flower' && V.g.jian ? '1 tai for every flower (見花見字).' : p[5]}</span></div>`).join('')}</div></details>`;
+const vList = () => `<details class="box" id="alltai"><summary>Look up every tai pattern</summary><div class="tai">${PAT.filter(p => V.g.jian ? !['round', 'seat', 'flowerset'].includes(p[0]) : p[0] !== 'wind').map(p => `<div><span class="big">${p[3]}</span><span><b>${p[1]} ${p[2]}</b><br>${p[0] === 'flower' && V.g.jian ? '1 tai for every flower (見花見字 jiàn huā jiàn zì).' : p[5]}</span></div>`).join('')}</div></details>`;
 function vConfirm() {
   const people = V.seats.filter(s => !s.bot), mine = V.seats[V.me], left = people.filter(s => !s.ready && s.on && !s.away).map(s => esc(s.name)), done = people.filter(s => s.ready && s !== mine).map(s => esc(s.name));
   return `<div class="confirm">${mine.ready ? `<b>You’ve confirmed. ${left.length ? `Waiting for ${left.join(' and ')}.` : 'Waiting for a player to reconnect.'}</b>` : `${btn('ready', 'Confirm scoring', '', 1)}<span class="soft">${done.length ? `${done.join(' and ')} confirmed.` : people.length > 1 ? 'The next hand starts when everyone confirms.' : 'Starts the next hand.'}</span>`}</div>`;
 }
 function vScore() {
-  const g = V.g, w = g.end.w, top = `<span class="soft">${WE[g.round]} round ${WINDS[g.round]}圈, hand ${g.hand}</span>`;
-  if (!w) return `${top}<h2>Nobody won: a draw (流局)</h2><p>The wall ran down to its last 16 tiles, which are never drawn. No points change hands, and ${nameOf(g.dealer) === 'You' ? 'you stay' : nameOf(g.dealer) + ' stays'} dealer. That adds to the dealer streak (連莊), so the next hand is worth more if the dealer wins or pays.</p>${vTotals()}${vHands()}${vList()}${vConfirm()}`;
+  const g = V.g, w = g.end.w;
+  if (!w) return `<div class="score"><h2>Nobody won: a draw (流局 liú jú)</h2><p>The wall ran down to its last 16 tiles, which are never drawn. No points change hands, and ${nameOf(g.dealer) === 'You' ? 'you stay' : nameOf(g.dealer) + ' stays'} dealer. That adds to the dealer streak (連莊 lián zhuāng), so the next hand is worth more if the dealer wins or pays.</p>${vTotals()}${vHands()}${vList()}${vConfirm()}</div>`;
   const r = readHand(w), miss = almost(w, r);
-  return `${top}<h2>${r.who} ${r.s('win', 'wins')} ${w.from === null ? 'by self-draw' : w.from === V.me ? 'on your discard' : `on ${nameOf(w.from) === 'You' ? 'your' : nameOf(w.from) + '’s'} discard`}</h2>
-  <div class="box"><h3>1. The winning hand: five sets and a pair</h3>${groups(w, r)}<p class="soft" style="margin:12px 0 0">The outlined tile, ${nm(w.h.win)}, won the hand.</p></div>
-  <div class="box"><h3>2. Count the tai (台)</h3>${w.it.map(x => { const [t, tiles = []] = because(x, r); return `<div class="sum"><span><b>${patName(x.id, x.n)}</b><br>${t}${tiles.length ? `<span class="tiles" style="margin-top:6px">${small(tiles)}</span>` : ''}</span><b class="big">${x.tai}</b></div>`; }).join('') || '<p>No patterns count, so the hand is worth 0 tai. It still wins the base payment.</p>'}<div class="sum total"><b>Total</b><b class="big">${w.tai} tai</b></div></div>
+  return `<div class="score"><h2>${r.who} ${r.s('win', 'wins')} ${w.from === null ? 'by self-draw' : w.from === V.me ? 'on your discard' : `on ${nameOf(w.from) === 'You' ? 'your' : nameOf(w.from) + '’s'} discard`}</h2>
+  <div class="box"><h3>1. The winning hand</h3>${groups(w, r)}<p class="soft" style="margin:12px 0 0">Five sets and a pair. The outlined tile, ${nm(w.h.win)}, won it.</p></div>
+  <div class="box"><h3>2. Count the tai (台 tái)</h3>${w.it.map(x => { const [t, tiles = []] = because(x, r); return `<div class="sum"><span><b>${patName(x.id, x.n)}</b><br>${t}${tiles.length ? `<span class="tiles" >${small(tiles)}</span>` : ''}</span><b class="big">${x.tai}</b></div>`; }).join('') || '<p>No patterns count, so the hand is worth 0 tai. It still wins the base payment.</p>'}<div class="sum total"><b>Total</b><b class="big">${w.tai} tai</b></div></div>
   <div class="box"><h3>3. Turn tai into points</h3>${vPoints(w)}</div>
-  ${miss.length ? `<div class="box"><h3>Why other common patterns didn’t count</h3>${miss.map(([id, why, tiles]) => `<div class="sum"><span><b>${patName(id)}</b><br>${why}${tiles.length ? `<span class="tiles" style="margin-top:6px">${small(tiles)}</span>` : ''}</span><span class="soft" style="flex:none">${PM[id][3]} tai</span></div>`).join('')}</div>` : ''}
-  ${vTotals()}${vHands()}${vList()}${vConfirm()}`;
+  ${miss.length ? `<div class="box"><h3>Why other common patterns didn’t count</h3>${miss.map(([id, why, tiles]) => `<div class="sum"><span><b>${patName(id)}</b><br>${why}${tiles.length ? `<span class="tiles" >${small(tiles)}</span>` : ''}</span><span class="soft" style="flex:none">${PM[id][3]} tai</span></div>`).join('')}</div>` : ''}
+  ${vTotals()}${vHands()}${vList()}${vConfirm()}</div>`;
 }
